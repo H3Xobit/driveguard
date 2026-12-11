@@ -54,7 +54,12 @@ def window_matrix(
     size = size or settings.window_size
     vecs: list[np.ndarray] = []
     prev = None
-    for sample, zone in zip(samples, zones, strict=False):
+    # Keep the newest pairs when one list is shorter. Zip from the front
+    # would drop the latest sample, which is the one the window scores.
+    count = min(len(samples), len(zones))
+    sample_rows = samples[-count:] if count else []
+    zone_rows = zones[-count:] if count else []
+    for sample, zone in zip(sample_rows, zone_rows):
         vecs.append(sample_vector(sample, prev, zone))
         prev = sample
     if not vecs:

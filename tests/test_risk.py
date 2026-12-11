@@ -66,3 +66,12 @@ def test_heading_delta_wraps_past_a_full_circle() -> None:
     wrapped = window_matrix([north, just_east], [0.0, 0.0])
     assert spun[-1, column] == 10.0 / 45.0
     assert wrapped[-1, column] == 20.0 / 45.0
+
+
+def test_short_zone_list_keeps_the_newest_sample() -> None:
+    samples = list(iter_session(duration=8, inject=None, seed=1))
+    last = samples[-1].model_copy(update={"speed_kmh": 120.0})
+    samples = samples[:-1] + [last]
+    zones = [0.0] * (len(samples) - 1)
+    mat = window_matrix(samples, zones, size=2)
+    assert mat[-1, 0] == 1.0

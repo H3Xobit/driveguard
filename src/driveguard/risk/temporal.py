@@ -38,7 +38,7 @@ def sample_vector(sample: TelemetrySample, prev: TelemetrySample | None, zone: f
             (sample.accel_ms2 + 8.0) / 16.0,
             sample.brake,
             min(sample.steering_var / 12.0, 1.0),
-            heading_delta / 45.0,
+            min(heading_delta / 45.0, 1.0),
             zone,
         ],
         dtype=np.float64,

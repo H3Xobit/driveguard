@@ -68,6 +68,15 @@ def test_heading_delta_wraps_past_a_full_circle() -> None:
     assert wrapped[-1, column] == 20.0 / 45.0
 
 
+def test_a_u_turn_does_not_push_heading_past_one() -> None:
+    base = next(iter(iter_session(duration=1, inject=None)))
+    start = base.model_copy(update={"heading_deg": 0.0})
+    turned = base.model_copy(update={"heading_deg": 180.0})
+    column = FEATURE_NAMES.index("heading_delta_n")
+    mat = window_matrix([start, turned], [0.0, 0.0])
+    assert mat[-1, column] == 1.0
+
+
 def test_short_zone_list_keeps_the_newest_sample() -> None:
     samples = list(iter_session(duration=8, inject=None, seed=1))
     last = samples[-1].model_copy(update={"speed_kmh": 120.0})
